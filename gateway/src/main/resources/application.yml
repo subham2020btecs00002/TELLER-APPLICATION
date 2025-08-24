@@ -27,3 +27,6 @@ eureka:
       defaultZone: http://localhost:8761/eureka/  # Eureka server URL
   instance:
     prefer-ip-address: true      # Prefer IP address for the instance
+
+jwt:
+ secret: "eIrDszByR2pf91AEH8gxEY8/zG1olILPA/PLV9sJN4E="

@@ -26,7 +26,15 @@ public class CustomerController {
     private PDFGenerationService pdfGenerationService;
 
     @PostMapping
-    public ResponseEntity<CustomerResponseDTO> createCustomer(@RequestBody Customer customer) {
+    public ResponseEntity<CustomerResponseDTO> createCustomer(
+            @RequestBody Customer customer,
+            @RequestHeader(value = "X-User-Email", required = false) String email,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        
+        System.out.println("CustomerController - createCustomer - Received headers:");
+        System.out.println("X-User-Email: " + (email != null ? email : "not provided"));
+        System.out.println("X-User-Roles: " + (roles != null ? roles : "not provided"));
+        
         Customer createdCustomer = customerService.createCustomer(customer);
         CustomerResponseDTO responseDTO = mapToResponseDTO(createdCustomer);
         return ResponseEntity.ok(responseDTO);
@@ -45,7 +53,15 @@ public class CustomerController {
     }
     
     @GetMapping("/{customerId}/statement")
-    public ResponseEntity<byte[]> downloadCustomerStatement(@PathVariable Long customerId) {
+    public ResponseEntity<byte[]> downloadCustomerStatement(
+            @PathVariable Long customerId,
+            @RequestHeader(value = "X-User-Email", required = false) String email,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        
+        System.out.println("CustomerController - downloadCustomerStatement - Received headers:");
+        System.out.println("X-User-Email: " + (email != null ? email : "not provided"));
+        System.out.println("X-User-Roles: " + (roles != null ? roles : "not provided"));
+        
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
 

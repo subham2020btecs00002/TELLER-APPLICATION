@@ -5,11 +5,9 @@ import com.example.bank.model.Transaction;
 import com.example.bank.repository.AccountRepository;
 import com.example.bank.repository.TransactionRepository;
 import com.example.bank.service.TransactionService;
-import com.example.bank.util.JwtUtil;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -21,12 +19,17 @@ public class TransactionController {
     private final TransactionService transactionService;
     private final TransactionRepository transactionRepository;
     private final AccountRepository accountRepository;
-    private final JwtUtil jwtUtil; // Util to extract email and role from JWT token
 
  // Fetch all pending transactions
     @GetMapping("/pending")
-    @PreAuthorize("hasAuthority('ROLE_AUTHORIZER')")
-    public ResponseEntity<List<TransactionDTO>> getPendingTransactions() {
+    public ResponseEntity<List<TransactionDTO>> getPendingTransactions(
+            @RequestHeader(value = "X-User-Email", required = false) String email,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        
+        System.out.println("TransactionController - getPendingTransactions - Received headers:");
+        System.out.println("X-User-Email: " + (email != null ? email : "not provided"));
+        System.out.println("X-User-Roles: " + (roles != null ? roles : "not provided"));
+        
         List<Transaction> pendingTransactions = transactionRepository.findByStatus("PENDING");
         List<TransactionDTO> transactionDTOs = pendingTransactions.stream()
                 .map(transaction -> new TransactionDTO(
@@ -42,23 +45,30 @@ public class TransactionController {
 
     // Approve/Reject a transaction
     @PutMapping("/{transactionId}/approve")
-    @PreAuthorize("hasAuthority('ROLE_AUTHORIZER')")
     public ResponseEntity<String> approveTransaction(
             @PathVariable Long transactionId,
             @RequestParam boolean approve,
-            @RequestHeader("Authorization") String token) {
-        transactionService.approveTransaction(transactionId, approve, token.replace("Bearer ", ""));
+            @RequestHeader("X-User-Email") String email,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        
+        System.out.println("TransactionController - approveTransaction - Received headers:");
+        System.out.println("X-User-Email: " + email);
+        System.out.println("X-User-Roles: " + (roles != null ? roles : "not provided"));
+        
+        transactionService.approveTransaction(transactionId, approve, email);
         return ResponseEntity.ok(approve ? "Transaction approved" : "Transaction rejected");
     }
+    
     @PostMapping
-    public ResponseEntity<Object> createTransaction(@RequestBody Transaction transaction, @RequestHeader("Authorization") String token) {
+    public ResponseEntity<Object> createTransaction(
+            @RequestBody Transaction transaction, 
+            @RequestHeader("X-User-Email") String email,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles) {
         // Fetch the latest Account from the database
     	
-        System.out.println("Received token: " + token);
-
-        String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
-
-        System.out.println("Received EMAIL: " + email);
+        System.out.println("TransactionController - createTransaction - Received headers:");
+        System.out.println("X-User-Email: " + email);
+        System.out.println("X-User-Roles: " + (roles != null ? roles : "not provided"));
 
         
         Account account = accountRepository.findById(transaction.getAccount().getAccountId())
@@ -79,7 +89,7 @@ public class TransactionController {
         }
 
 
-        Transaction createdTransaction = transactionService.createTransaction(transaction,true,token.replace("Bearer ", ""));
+        Transaction createdTransaction = transactionService.createTransaction(transaction, true, email);
         TransactionDTO transactionDTO = new TransactionDTO(
                 createdTransaction.getTransactionId(),
                 createdTransaction.getAmount(),

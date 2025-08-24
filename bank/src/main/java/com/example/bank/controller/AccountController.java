@@ -20,9 +20,17 @@ public class AccountController {
     private final AccountService accountService;
 
     @PostMapping
-    public ResponseEntity<AccountInfoDTO> createAccount(@RequestBody Account account,@RequestHeader("Authorization") String token) {
+    public ResponseEntity<AccountInfoDTO> createAccount(
+            @RequestBody Account account, 
+            @RequestHeader("X-User-Email") String email,
+            @RequestHeader("X-User-Roles") String roles) {
+        
+        System.out.println("AccountController - createAccount - Received headers:");
+        System.out.println("X-User-Email: " + email);
+        System.out.println("X-User-Roles: " + roles);
+        
         // Create the account and save it
-        Account createdAccount = accountService.createAccount(account,token.replace("Bearer ", ""));
+        Account createdAccount = accountService.createAccount(account, email);
 
         // Map the created Account to AccountInfoDTO
         Customer customer = createdAccount.getCustomer();  // Get the associated customer
@@ -44,7 +52,15 @@ public class AccountController {
     }
 
     @GetMapping("/customer/{customerId}")
-    public ResponseEntity<List<AccountInfoDTO>> getAccountsByCustomerId(@PathVariable Long customerId) {
+    public ResponseEntity<List<AccountInfoDTO>> getAccountsByCustomerId(
+            @PathVariable Long customerId,
+            @RequestHeader(value = "X-User-Email", required = false) String email,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        
+        System.out.println("AccountController - getAccountsByCustomerId - Received headers:");
+        System.out.println("X-User-Email: " + (email != null ? email : "not provided"));
+        System.out.println("X-User-Roles: " + (roles != null ? roles : "not provided"));
+        
         List<Account> accounts = accountService.getAccountsByCustomerId(customerId);
         List<AccountInfoDTO> accountInfoDTOs = accounts.stream()
                 .map(account -> {

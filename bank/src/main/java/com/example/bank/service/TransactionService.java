@@ -4,7 +4,6 @@ import com.example.bank.model.Account;
 import com.example.bank.model.Transaction;
 import com.example.bank.repository.AccountRepository;
 import com.example.bank.repository.TransactionRepository;
-import com.example.bank.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,17 +16,12 @@ import java.util.List;
 public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final AccountRepository accountRepository;
-    private final JwtUtil jwtUtil; // Util to extract email and role from JWT token
 
     @Transactional
-    public Transaction createTransaction(Transaction transaction, boolean adjustBalance, String token) {
+    public Transaction createTransaction(Transaction transaction, boolean adjustBalance, String email) {
         Account account = accountRepository.findById(transaction.getAccount().getAccountId())
                 .orElseThrow(() -> new RuntimeException("Account not found"));
         
-        String email = jwtUtil.extractEmail(token); // Extract email from the token
-
-        
-
         transaction.setInitiatedBy(email); // Set the initiatedBy field
         transaction.setInitiatedDate(LocalDateTime.now()); // Set the initiatedDate to the current time
 
@@ -59,15 +53,13 @@ public class TransactionService {
     }
 
     @Transactional
-    public Transaction approveTransaction(Long transactionId, boolean approve, String token) {
+    public Transaction approveTransaction(Long transactionId, boolean approve, String email) {
         Transaction transaction = transactionRepository.findById(transactionId)
                 .orElseThrow(() -> new RuntimeException("Transaction not found"));
 
         if (!"PENDING".equalsIgnoreCase(transaction.getStatus())) {
             throw new RuntimeException("Transaction is not pending approval");
         }
-
-        String email = jwtUtil.extractEmail(token);
 
         if (approve) {
             transaction.setStatus("APPROVED");

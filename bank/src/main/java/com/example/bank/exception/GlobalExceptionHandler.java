@@ -6,17 +6,9 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import jakarta.persistence.EntityNotFoundException;
-import io.jsonwebtoken.ExpiredJwtException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
-
-
-    @ExceptionHandler(ExpiredJwtException.class)
-    public ResponseEntity<String> handleExpiredJwtException(ExpiredJwtException ex) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body("JWT token has expired. Please reauthenticate.");
-    }
 
 
     @ExceptionHandler(RuntimeException.class)

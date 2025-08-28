@@ -1,0 +1,32 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: gateway
+
+  cloud:
+    gateway:
+      routes:
+        - id: springboot3-security-service
+          uri: lb://SPRINGBOOT3-SECURITY
+          predicates:
+            - Path=/auth/**
+        - id: bank-service
+          uri: lb://BANK
+          predicates:
+            - Path=/api/accounts/**
+            - Path=/api/customers/**
+            - Path=/api/transactions/**
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://eureka-service:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: "eIrDszByR2pf91AEH8gxEY8/zG1olILPA/PLV9sJN4E="

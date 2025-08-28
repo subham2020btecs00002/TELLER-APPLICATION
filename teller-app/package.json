@@ -6,6 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "build:ssr": "ng build --configuration production",
+    "serve:ssr": "node dist/teller-app/server/server.mjs",
     "test": "ng test",
     "serve:ssr:teller-app": "node dist/teller-app/server/server.mjs"
   },

@@ -53,8 +53,7 @@
         <artifactId>spring-batch-core</artifactId>
         <version>5.0.0</version> <!-- Choose an appropriate version -->
     </dependency>
-<!-- https://mvnrepository.com/artifact/com.itextpdf/itext7-core -->
-<!-- https://mvnrepository.com/artifact/com.itextpdf/itext7-core -->
+<!-- iText PDF dependencies -->
 <dependency>
     <groupId>com.itextpdf</groupId>
     <artifactId>itext7-core</artifactId>
@@ -63,19 +62,32 @@
 </dependency>
 <dependency>
     <groupId>com.itextpdf</groupId>
-    <artifactId>forms</artifactId>
-    <version>7.2.6</version>
-</dependency>
-<!-- https://mvnrepository.com/artifact/com.itextpdf/kernel -->
-<dependency>
-    <groupId>com.itextpdf</groupId>
     <artifactId>kernel</artifactId>
     <version>7.2.6</version>
 </dependency>
-<!-- https://mvnrepository.com/artifact/com.itextpdf/layout -->
 <dependency>
     <groupId>com.itextpdf</groupId>
     <artifactId>layout</artifactId>
+    <version>7.2.6</version>
+</dependency>
+<dependency>
+    <groupId>com.itextpdf</groupId>
+    <artifactId>forms</artifactId>
+    <version>7.2.6</version>
+</dependency>
+<dependency>
+    <groupId>com.itextpdf</groupId>
+    <artifactId>io</artifactId>
+    <version>7.2.6</version>
+</dependency>
+<dependency>
+    <groupId>com.itextpdf</groupId>
+    <artifactId>commons</artifactId>
+    <version>7.2.6</version>
+</dependency>
+<dependency>
+    <groupId>com.itextpdf</groupId>
+    <artifactId>pdfa</artifactId>
     <version>7.2.6</version>
 </dependency>
 

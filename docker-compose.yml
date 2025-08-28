@@ -1,0 +1,103 @@
+version: '3.8'
+
+services:
+  eureka-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.eureka
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+
+  mysqldb:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: bank
+      MYSQL_ROOT_PASSWORD: 1234
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    depends_on:
+      eureka-service:
+        condition: service_started
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.auth
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/bank
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-service:8761/eureka/
+    depends_on:
+      mysqldb:
+        condition: service_started
+      eureka-service:
+        condition: service_started
+
+  bank-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.bank
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/bank
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-service:8761/eureka/
+    depends_on:
+      mysqldb:
+        condition: service_started
+      eureka-service:
+        condition: service_started
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    ports:
+      - "8088:8088"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-service:8761/eureka/
+    depends_on:
+      auth-service:
+        condition: service_started
+      bank-service:
+        condition: service_started
+      eureka-service:
+        condition: service_started
+
+  chatbot-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.chatbot
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-service:8761/eureka/
+      - OLLAMA_API_URL=http://ollama:11434/api/generate
+    depends_on:
+      eureka-service:
+        condition: service_started
+      ollama:
+        condition: service_started
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama  # persist models
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  ollama_models:

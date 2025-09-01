@@ -19,6 +19,7 @@ import { NavbarComponent } from './shared/navbar/navbar.component'
 import { ReactiveFormsModule } from '@angular/forms';
 import { FooterComponent } from './footer/footer.component';
 import { EStatementComponent } from './e-statement/e-statement.component';
+import { ChatComponent } from './chat/chat.component';
 
 @NgModule({
   declarations: [
@@ -36,14 +37,15 @@ import { EStatementComponent } from './e-statement/e-statement.component';
     HomeComponent,
     NavbarComponent,
     FooterComponent,
-    EStatementComponent
+  EStatementComponent,
+  ChatComponent
   ],
   imports: [
     BrowserModule,
     ReactiveFormsModule,
     AppRoutingModule,
-    FormsModule,        // Add FormsModule here
-    HttpClientModule
+     FormsModule,
+     HttpClientModule,
   ],
   providers: [],
   bootstrap: [AppComponent]

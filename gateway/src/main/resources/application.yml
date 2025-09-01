@@ -18,6 +18,10 @@ spring:
             - Path=/api/accounts/**
             - Path=/api/customers/**
             - Path=/api/transactions/**
+        - id: chatbot-service
+          uri: lb://CHATBOT
+          predicates:
+            - Path=/api/chat/stream
 
 eureka:
   client:

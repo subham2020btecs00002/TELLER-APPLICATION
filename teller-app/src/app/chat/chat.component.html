@@ -1,0 +1,11 @@
+<div class="chat-container">
+  <div class="messages">
+    <div *ngFor="let msg of messages" class="message" [ngClass]="{'user': msg.fromUser, 'bot': !msg.fromUser}">
+      {{ msg.text }}
+    </div>
+  </div>
+  <form (ngSubmit)="sendMessage()" class="chat-form">
+    <input [(ngModel)]="userMessage" name="message" required placeholder="Type your message..." />
+    <button type="submit">Send</button>
+  </form>
+</div>
